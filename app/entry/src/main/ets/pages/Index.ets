@@ -1,5 +1,7 @@
 import { Order, statusLabel, yuan } from '../model/Order';
 import { DEMO_STUDENT_ID, listStudentOrders } from '../services/OrderApi';
+import { MerchantHome } from './MerchantHome';
+import { MerchantOrderDetail } from './MerchantOrderDetail';
 import { OrderDetail } from './OrderDetail';
 
 @Entry
@@ -30,6 +32,10 @@ struct Index {
   @Builder destination(name: string, param: Object) {
     if (name === 'order-detail') {
       OrderDetail({ orderId: param as string })
+    } else if (name === 'merchant-home') {
+      MerchantHome()
+    } else if (name === 'merchant-order-detail') {
+      MerchantOrderDetail({ orderId: param as string })
     }
   }
 
@@ -39,6 +45,7 @@ struct Index {
         Row() {
           Text('我的订单').fontSize(28).fontWeight(FontWeight.Bold)
           Blank()
+          Button('商家端').onClick(() => this.stack.pushPath({ name: 'merchant-home' }))
           Button('刷新').enabled(!this.loading).onClick(() => this.reload())
         }.width('100%')
         if (this.loading) {
