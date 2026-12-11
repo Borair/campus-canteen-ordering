@@ -1,11 +1,14 @@
-import { ALL_CATEGORY, Dish, dishCategories, filterDishes } from '../model/Menu';
+import { promptAction } from '@kit.ArkUI';
+import { ALL_CATEGORY, dishCategories, filterDishes } from '../model/Menu';
+import { Dish } from '../model/Dish';
 import { listStallDishes } from '../services/MenuApi';
-import { addToCart, cartService } from '../store/CartBridge';
+import { addToCart, cartCount, replaceWindow } from '../store/CartBridge';
 import { yuan } from '../model/Order';
 
 /**
  * A · 某个窗口的菜单页
  * 验收点：分类切换 + 关键词搜索、加购并更新角标、加载失败可重试、空菜单有提示。
+ * 加购走 B 的 CartStore：返回 'window-conflict' 时弹窗确认，确认后 replaceWindow。
  */
 @Component
 export struct StallMenu {
@@ -18,7 +21,7 @@ export struct StallMenu {
   @State private cartCount: number = 0;
 
   aboutToAppear(): void {
-    this.cartCount = cartService.totalQuantity();
+    this.cartCount = cartCount();
     this.reload();
   }
 
@@ -44,9 +47,35 @@ export struct StallMenu {
   }
 
   private onAdd(dish: Dish): void {
-    const total: number = addToCart(dish, 1);
-    this.cartCount = total;
-    this.getUIContext().getPromptAction().showToast({ message: '已加入购物车，共 ' + total + ' 件', duration: 1200 });
+    const result: string = addToCart(dish, 1);
+    if (result === 'window-conflict') {
+      this.confirmReplaceWindow(dish);
+      return;
+    }
+    this.cartCount = cartCount();
+    this.toast('已加入购物车，共 ' + this.cartCount + ' 件');
+  }
+
+  /** 购物车按窗口结算：有别的窗口的菜时，确认后再清空加入 */
+  private confirmReplaceWindow(dish: Dish): void {
+    this.getUIContext().getPromptAction().showDialog({
+      title: '购物车里有其他窗口的菜',
+      message: '购物车按窗口结算，清空后加入「' + dish.name + '」？',
+      buttons: [
+        { text: '取消', color: '#526178' },
+        { text: '清空并加入', color: '#295841' }
+      ]
+    }).then((data: promptAction.ShowDialogSuccessResponse) => {
+      if (data.index === 1) {
+        replaceWindow(dish, 1);
+        this.cartCount = cartCount();
+        this.toast('已清空并加入「' + dish.name + '」');
+      }
+    });
+  }
+
+  private toast(message: string): void {
+    this.getUIContext().getPromptAction().showToast({ message: message, duration: 1200 });
   }
 
   @Builder categoryBar() {
