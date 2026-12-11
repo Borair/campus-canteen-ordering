@@ -35,7 +35,7 @@ export struct StallList {
   openMenu(stall: Stall): void {
     this.stack?.pushPath({
       name: 'stall-menu',
-      param: stall.id,
+      param: stall,
       onPop: () => {
         this.reload();
       }
@@ -44,18 +44,18 @@ export struct StallList {
 
   @Builder stallCard(stall: Stall) {
     Row({ space: 12 }) {
-      Column() {
-        Text('🍚').fontSize(24)
+      if (stall.id === 'stall-1') {
+        Image($r('app.media.canteen_hero')).width(76).height(60)
+          .objectFit(ImageFit.Cover).borderRadius(12)
+      } else {
+        Text(stall.name.slice(0, 1)).width(76).height(60).borderRadius(12)
+          .textAlign(TextAlign.Center).fontSize(22).fontWeight(FontWeight.Bold)
+          .fontColor('#295841').backgroundColor('#E3EBE3')
       }
-      .width(48)
-      .height(48)
-      .borderRadius(12)
-      .backgroundColor('#F3F6F2')
-      .justifyContent(FlexAlign.Center)
 
       Column({ space: 4 }) {
         Text(stall.name).fontSize(17).fontWeight(FontWeight.Medium).fontColor('#1F2A24')
-        Text(stall.id).fontSize(12).fontColor('#526178')
+        Text('查看菜单').fontSize(13).fontColor('#526178')
       }
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)

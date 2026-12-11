@@ -1,5 +1,5 @@
 import { promptAction } from '@kit.ArkUI';
-import { ALL_CATEGORY, dishCategories, filterDishes } from '../model/Menu';
+import { ALL_CATEGORY, dishCategories, filterDishes, Stall } from '../model/Menu';
 import { Dish } from '../model/Dish';
 import { listStallDishes } from '../services/MenuApi';
 import { addToCart, cartCount, replaceWindow } from '../store/CartBridge';
@@ -12,7 +12,7 @@ import { yuan } from '../model/Order';
  */
 @Component
 export struct StallMenu {
-  stallId: string = '';
+  stall: Stall = { id: '', name: '' };
   @State private dishes: Dish[] = [];
   @State private loading: boolean = false;
   @State private error: string = '';
@@ -32,7 +32,7 @@ export struct StallMenu {
     this.loading = true;
     this.error = '';
     try {
-      this.dishes = await listStallDishes(this.stallId);
+      this.dishes = await listStallDishes(this.stall.id);
       this.category = ALL_CATEGORY;
     } catch {
       this.error = '菜单加载失败，请检查模拟服务后重试。';
@@ -50,6 +50,10 @@ export struct StallMenu {
     const result: string = addToCart(dish, 1);
     if (result === 'window-conflict') {
       this.confirmReplaceWindow(dish);
+      return;
+    }
+    if (result === 'unavailable') {
+      this.toast('这道菜暂时无法加购');
       return;
     }
     this.cartCount = cartCount();
@@ -101,14 +105,10 @@ export struct StallMenu {
 
   @Builder dishRow(dish: Dish) {
     Row({ space: 12 }) {
-      Column() {
-        Text('🍽️').fontSize(22).opacity(dish.available ? 1 : 0.4)
+      if (dish.id === 'dish-1') {
+        Image($r('app.media.canteen_hero')).width(72).height(68)
+          .objectFit(ImageFit.Cover).borderRadius(12)
       }
-      .width(44)
-      .height(44)
-      .borderRadius(10)
-      .backgroundColor('#F3F6F2')
-      .justifyContent(FlexAlign.Center)
 
       Column({ space: 6 }) {
         Row({ space: 8 }) {
@@ -130,7 +130,6 @@ export struct StallMenu {
         .width('100%')
 
         Row({ space: 8 }) {
-          Text(dish.category).fontSize(11).fontColor('#526178')
           Text(yuan(dish.priceFen)).fontSize(15).fontColor('#295841').fontWeight(FontWeight.Bold)
           Blank()
           Button(dish.available ? '加入购物车' : '不可购买')
@@ -158,11 +157,11 @@ export struct StallMenu {
       Column({ space: 12 }) {
         Row() {
           Column({ space: 4 }) {
-            Text('点餐').fontSize(28).fontWeight(FontWeight.Bold)
-            Text('窗口 ' + this.stallId + ' · 共 ' + this.dishes.length + ' 道菜').fontSize(12).fontColor('#526178')
+            Text(this.stall.name).fontSize(23).fontWeight(FontWeight.Bold).maxLines(2)
+            Text('共 ' + this.dishes.length + ' 道菜').fontSize(12).fontColor('#526178')
           }
           .alignItems(HorizontalAlign.Start)
-          Blank()
+          .layoutWeight(1)
           Text('🛒 ' + this.cartCount)
             .fontSize(14)
             .fontColor('#295841')
