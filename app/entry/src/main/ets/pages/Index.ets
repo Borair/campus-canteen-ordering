@@ -3,6 +3,8 @@ import { DEMO_STUDENT_ID, listStudentOrders } from '../services/OrderApi';
 import { MerchantHome } from './MerchantHome';
 import { MerchantOrderDetail } from './MerchantOrderDetail';
 import { OrderDetail } from './OrderDetail';
+import { StallList } from './StallList';
+import { StallMenu } from './StallMenu';
 
 @Entry
 @Component
@@ -36,6 +38,10 @@ struct Index {
       MerchantHome()
     } else if (name === 'merchant-order-detail') {
       MerchantOrderDetail({ orderId: param as string })
+    } else if (name === 'stall-list') {
+      StallList()
+    } else if (name === 'stall-menu') {
+      StallMenu({ stallId: param as string })
     }
   }
 
@@ -45,6 +51,7 @@ struct Index {
         Row() {
           Text('我的订单').fontSize(28).fontWeight(FontWeight.Bold)
           Blank()
+          Button('点餐').onClick(() => this.stack.pushPath({ name: 'stall-list' }))
           Button('商家端').onClick(() => this.stack.pushPath({ name: 'merchant-home' }))
           Button('刷新').enabled(!this.loading).onClick(() => this.reload())
         }.width('100%')
