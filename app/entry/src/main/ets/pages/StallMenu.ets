@@ -143,9 +143,6 @@ export struct StallMenu {
             .backgroundColor(Color.White)
         }
         .width('100%')
-        .onClick(() => {
-          // 占位：购物车页由 B 提供，合并后这里改为 pushPath({ name: 'cart' })
-        })
 
         TextInput({ placeholder: '搜索菜名或分类', text: this.keyword })
           .height(40)
