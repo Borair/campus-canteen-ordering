@@ -3,7 +3,7 @@ import { promptAction } from '@kit.ArkUI';
 import { ALL_CATEGORY, dishCategories, filterDishes, Stall } from '../model/Menu';
 import { Dish } from '../model/Dish';
 import { listStallDishes } from '../services/MenuApi';
-import { addToCart, cartCount, replaceWindow } from '../store/CartBridge';
+import { addToCart, replaceWindow } from '../store/CartBridge';
 import { yuan } from '../model/Order';
 
 /**
@@ -19,10 +19,11 @@ export struct StallMenu {
   @State private error: string = '';
   @State private keyword: string = '';
   @State private category: string = ALL_CATEGORY;
-  @State private cartCount: number = 0;
+  @StorageLink('cartCount') cartCount: number = 0;
+  @StorageLink('cartTotalFen') cartTotalFen: number = 0;
+  private stack?: NavPathStack;
 
   aboutToAppear(): void {
-    this.cartCount = cartCount();
     this.reload();
   }
 
@@ -57,7 +58,6 @@ export struct StallMenu {
       this.toast('这道菜暂时无法加购');
       return;
     }
-    this.cartCount = cartCount();
     this.toast('已加入购物车，共 ' + this.cartCount + ' 件');
   }
 
@@ -73,7 +73,6 @@ export struct StallMenu {
     }).then((data: promptAction.ShowDialogSuccessResponse) => {
       if (data.index === 1) {
         replaceWindow(dish, 1);
-        this.cartCount = cartCount();
         this.toast('已清空并加入「' + dish.name + '」');
       }
     });
@@ -161,12 +160,6 @@ export struct StallMenu {
           }
           .alignItems(HorizontalAlign.Start)
           .layoutWeight(1)
-          Text('🛒 ' + this.cartCount)
-            .fontSize(14)
-            .fontColor('#295841')
-            .padding({ left: 10, right: 10, top: 6, bottom: 6 })
-            .borderRadius(12)
-            .backgroundColor(Color.White)
         }
         .width('100%')
 
@@ -203,6 +196,19 @@ export struct StallMenu {
         }
         .width('100%')
         .layoutWeight(1)
+
+        Row({ space: 12 }) {
+          Column({ space: 4 }) {
+            Text(yuan(this.cartTotalFen)).fontSize(21).fontWeight(FontWeight.Bold).fontColor('#295841')
+            Text(this.cartCount > 0 ? `购物车 · ${this.cartCount} 件` : '购物车暂无菜品')
+              .fontSize(13).fontColor('#526178')
+          }.alignItems(HorizontalAlign.Start).layoutWeight(1)
+          Button('去购物车').height(44)
+            .backgroundColor(this.cartCount > 0 ? '#295841' : '#E3EBE3')
+            .fontColor(this.cartCount > 0 ? Color.White : '#295841')
+            .enabled(this.cartCount > 0)
+            .onClick(() => this.stack?.pushPath({ name: 'cart' }))
+        }.width('100%').padding(12).backgroundColor(Color.White).borderRadius(16)
       }
       .width('100%')
       .height('100%')
@@ -210,5 +216,8 @@ export struct StallMenu {
       .backgroundColor('#F3F6F2')
     }
     .title('菜单')
+    .onReady((context: NavDestinationContext) => {
+      this.stack = context.pathStack;
+    })
   }
 }
