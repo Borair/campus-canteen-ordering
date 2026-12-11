@@ -11,6 +11,7 @@ interface StatusChange {
 }
 
 export const DEMO_STUDENT_ID = 'student-demo';
+export const DEMO_STALL_ID = 'stall-1';
 export const API_BASE_URL = 'http://10.0.2.2:8787/api/v1';
 
 async function request<T>(path: string, method: http.RequestMethod, body?: string): Promise<T> {
