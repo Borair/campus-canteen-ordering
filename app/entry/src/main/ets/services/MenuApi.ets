@@ -1,4 +1,5 @@
-import { Dish, Stall } from '../model/Menu';
+import { Stall } from '../model/Menu';
+import { Dish } from '../model/Dish';
 import { getJson } from './HttpClient';
 
 /**

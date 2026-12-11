@@ -1,24 +1,17 @@
+import { Dish } from './Dish';
+
 /**
- * 菜单模块数据模型（A）
+ * 菜单域模型与纯函数（A）
  *
  * 字段严格对齐 docs/api.md：
  *   GET /stalls                      -> Stall[]  { id, name }
  *   GET /stalls/{stallId}/dishes     -> Dish[]   { id, stallId, name, category, priceFen, available }
  *
- * 金额一律为整数分（priceFen），时间与订单字段见 model/Order.ets。
+ * Dish 单独放在 model/Dish.ets（与 B 合并保留一份），这里只放窗口和菜单相关的纯函数。
  */
 export interface Stall {
   id: string;
   name: string;
-}
-
-export interface Dish {
-  id: string;
-  stallId: string;
-  name: string;
-  category: string;
-  priceFen: number;
-  available: boolean;
 }
 
 /** 分类栏的“全部”选项，页面与过滤函数共用同一个常量，避免各处硬编码中文字符串 */
