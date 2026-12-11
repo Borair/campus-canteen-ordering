@@ -1,4 +1,3 @@
-import { promptAction } from '@kit.ArkUI';
 import { ALL_CATEGORY, Dish, dishCategories, filterDishes } from '../model/Menu';
 import { listStallDishes } from '../services/MenuApi';
 import { addToCart, cartService } from '../store/CartBridge';
@@ -47,7 +46,7 @@ export struct StallMenu {
   private onAdd(dish: Dish): void {
     const total: number = addToCart(dish, 1);
     this.cartCount = total;
-    promptAction.showToast({ message: '已加入购物车，共 ' + total + ' 件', duration: 1200 });
+    this.getUIContext().getPromptAction().showToast({ message: '已加入购物车，共 ' + total + ' 件', duration: 1200 });
   }
 
   @Builder categoryBar() {
