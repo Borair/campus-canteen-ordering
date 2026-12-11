@@ -1,8 +1,11 @@
 import { Order, statusLabel, yuan } from '../model/Order';
 import { DEMO_STUDENT_ID, listStudentOrders } from '../services/OrderApi';
+import { CartPage } from './CartPage';
+import { ConfirmOrderPage } from './ConfirmOrderPage';
 import { MerchantHome } from './MerchantHome';
 import { MerchantOrderDetail } from './MerchantOrderDetail';
 import { OrderDetail } from './OrderDetail';
+import { OrderSuccessPage } from './OrderSuccessPage';
 
 @Entry
 @Component
@@ -11,6 +14,14 @@ struct Index {
   @State private orders: Order[] = [];
   @State private loading: boolean = false;
   @State private error: string = '';
+  // 购物车角标，由 CartStore 写入 AppStorage
+  @StorageLink('cartCount') cartCount: number = 0;
+  // 下单成功后 ConfirmOrderPage 会写这个时间戳，这里监听并自动刷新订单列表
+  @StorageLink('ordersDirty') @Watch('onOrdersDirty') ordersDirty: number = 0;
+
+  onOrdersDirty(): void {
+    this.reload();
+  }
 
   aboutToAppear(): void {
     this.reload();
@@ -36,17 +47,41 @@ struct Index {
       MerchantHome()
     } else if (name === 'merchant-order-detail') {
       MerchantOrderDetail({ orderId: param as string })
+    } else if (name === 'cart') {
+      CartPage({ stack: this.stack })
+    } else if (name === 'confirm-order') {
+      ConfirmOrderPage({ stack: this.stack })
+    } else if (name === 'order-success') {
+      OrderSuccessPage({ stack: this.stack, orderId: param as string })
     }
   }
 
   build() {
     Navigation(this.stack) {
       Column({ space: 16 }) {
-        Row() {
-          Text('我的订单').fontSize(28).fontWeight(FontWeight.Bold)
+        Row({ space: 6 }) {
+          Text('我的订单').fontSize(22).fontWeight(FontWeight.Bold)
           Blank()
-          Button('商家端').onClick(() => this.stack.pushPath({ name: 'merchant-home' }))
-          Button('刷新').enabled(!this.loading).onClick(() => this.reload())
+          Button(this.cartCount > 0 ? `购物车 ${this.cartCount}` : '购物车')
+            .fontSize(13)
+            .height(32)
+            .padding({ left: 12, right: 12 })
+            .onClick(() => this.stack.pushPath({
+              name: 'cart',
+              // 从购物车/结算流程退回时刷新订单列表，让新订单立刻出现
+              onPop: () => { this.reload(); }
+            }))
+          Button('商家端')
+            .fontSize(13)
+            .height(32)
+            .padding({ left: 12, right: 12 })
+            .onClick(() => this.stack.pushPath({ name: 'merchant-home' }))
+          Button('刷新')
+            .fontSize(13)
+            .height(32)
+            .padding({ left: 12, right: 12 })
+            .enabled(!this.loading)
+            .onClick(() => this.reload())
         }.width('100%')
         if (this.loading) {
           LoadingProgress().width(32).height(32)
