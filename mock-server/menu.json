@@ -1,0 +1,7 @@
+{
+  "stalls": [{"id":"stall-1","name":"一食堂盖饭窗口"}],
+  "dishes": [
+    {"id":"dish-1","stallId":"stall-1","name":"鸡腿饭","category":"盖饭","priceFen":1200,"available":true},
+    {"id":"dish-2","stallId":"stall-1","name":"番茄鸡蛋饭","category":"盖饭","priceFen":900,"available":true}
+  ]
+}
