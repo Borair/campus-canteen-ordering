@@ -3,18 +3,29 @@ import { Fulfillment, Order, OrderDraft, OrderDraftLine, yuan } from '../model/O
 import { DEMO_STUDENT_ID, submitOrder } from '../services/OrderApi';
 import { CartStore } from '../store/CartStore';
 
+/**
+ * 【确认订单页 + 模拟支付】B 模块的结算核心页面。
+ *
+ * 数据来源：购物车内容从 AppStorage 读（@StorageLink），
+ * 页面自己的表单状态（取餐方式/地址/备注）用 @State 管。
+ *
+ * 这个页面演示了任务书里的三个模块：
+ *   - 网络请求：调 C 写的 submitOrder()，把购物车转成订单发给服务端
+ *   - 状态管理：submitting 控制按钮禁用，防止重复点击下单
+ *   - 数据持久化：支付成功后清空购物车并落盘
+ */
 @Component
 export struct ConfirmOrderPage {
   stack: NavPathStack = new NavPathStack();
   @StorageLink('cartLines') cartLines: CartLine[] = [];
   @StorageLink('cartTotalFen') totalFen: number = 0;
-  @StorageLink('cartStallId') stallId: string = '';
+  @StorageLink('cartStallId') stallId: string = '';  // 下单要给服务端指明哪个窗口
 
-  @State private fulfillment: Fulfillment = 'pickup';
-  @State private dropoff: string = '';
-  @State private note: string = '';
-  @State private submitting: boolean = false;
-  @State private error: string = '';
+  @State private fulfillment: Fulfillment = 'pickup';  // 取餐方式，默认自取
+  @State private dropoff: string = '';   // 配送地址
+  @State private note: string = '';      // 备注
+  @State private submitting: boolean = false;  // 是否正在提交，防止连点
+  @State private error: string = '';     // 错误信息，失败时页面显示
 
   /**
    * 同一笔下单的重试必须复用 requestId，服务端据此避免重复建单。
@@ -30,7 +41,12 @@ export struct ConfirmOrderPage {
     }
   }
 
+  /**
+   * 【全流程最关键的方法】下单 + 模拟支付。
+   * 按顺序答辩即可：校验 → 拼请求 → 发网络请求 → 清空落盘 → 通知首页 → 跳转。
+   */
   private async submit(): Promise<void> {
+    // 防连点：正在提交时直接返回，避免用户狂点建出多笔订单
     if (this.submitting) {
       return;
     }
@@ -46,6 +62,8 @@ export struct ConfirmOrderPage {
     this.submitting = true;
     this.error = '';
     try {
+      // 把购物车行转换成服务端要的 OrderDraftLine：只留 dishId 和 quantity。
+      // 服务端会按 dishId 自己查菜名和价格、算总额，客户端不传金额（防篡改）。
       const items: OrderDraftLine[] = this.cartLines.map((it: CartLine): OrderDraftLine => {
         const line: OrderDraftLine = { dishId: it.dishId, quantity: it.quantity };
         return line;
@@ -64,6 +82,8 @@ export struct ConfirmOrderPage {
         draft.dropoff = this.dropoff.trim();
       }
 
+      // 调 C 写的网络 API 创建订单。await 等服务端返回完整订单（含订单号）。
+      // 如果失败（断网/服务端拒绝）会抛异常，走下面的 catch。
       const order: Order = await submitOrder(draft);
 
       // 关键顺序：先清空并等落盘完成，再跳转。
@@ -79,12 +99,15 @@ export struct ConfirmOrderPage {
       this.stack.clear();
       this.stack.pushPath({ name: 'order-success', param: order.id });
     } catch (err) {
+      // 失败处理三件事：解除提交锁、保留购物车（不清！用户能重试）、显示错误。
+      // 因为 requestId 没变，重试时服务端认出是同一笔，不会重复建单——幂等。
       this.submitting = false;
       this.error = '提交失败，购物车已保留，可直接重试（同一 requestId 不会重复建单）';
       console.error(`下单失败：${JSON.stringify(err)}`);
     }
   }
 
+  /** 取餐方式选择器：自取 / 配送，点击切换 fulfillment 状态 */
   @Builder
   fulfillmentPicker() {
     Row({ space: 12 }) {
@@ -112,6 +135,7 @@ export struct ConfirmOrderPage {
     })
   }
 
+  /** 订单明细卡片：列出每行菜 + 小计 + 合计，让用户下单前核对 */
   @Builder
   summaryCard() {
     Column({ space: 12 }) {
@@ -147,6 +171,7 @@ export struct ConfirmOrderPage {
             Column({ space: 12 }) {
               Text('取餐方式').fontSize(16).fontWeight(FontWeight.Bold).fontColor('#1D2A22')
               this.fulfillmentPicker()
+              // 只有选了配送才显示地址输入框；自取时不需要地址
               if (this.fulfillment === 'delivery') {
                 TextInput({ placeholder: '例如：3 号宿舍楼 412', text: this.dropoff })
                   .height(46)

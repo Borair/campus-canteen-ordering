@@ -1,7 +1,17 @@
+/**
+ * 【支付成功页】下单成功后的落地页，是 C 的订单详情页的兜底/跳板。
+ *
+ * 为什么需要这一页而不是直接跳订单详情：
+ *   给用户一个明确的"支付成功"反馈（大对勾），并提供两个去处：
+ *   看订单详情、或返回首页。流程闭环更完整。
+ *
+ * orderId 由 ConfirmOrderPage 通过路由参数传进来，
+ * 用来跳到 C 写的 order-detail 页面。
+ */
 @Component
 export struct OrderSuccessPage {
   stack: NavPathStack = new NavPathStack();
-  orderId: string = '';
+  orderId: string = '';   // 服务端返回的订单号，路由参数带入
 
   build() {
     NavDestination() {
@@ -33,6 +43,8 @@ export struct OrderSuccessPage {
             Text(this.orderId)
               .fontSize(12)
               .fontColor('#1D2A22')
+              // UUID 订单号有 36 位，很长。用 layoutWeight 占满剩余宽度 +
+              // 右对齐 + 最多两行，避免溢出卡片右边界（我修过这个显示 bug）。
               .layoutWeight(1)
               .textAlign(TextAlign.End)
               .maxLines(2)
@@ -60,6 +72,8 @@ export struct OrderSuccessPage {
             .fontSize(17)
             .backgroundColor('#295841')
             .onClick(() => {
+              // replacePathByName：用订单详情替换掉当前页，
+              // 这样按返回键不会回到"成功页"（成功页没有回头意义）
               this.stack.replacePathByName('order-detail', this.orderId);
             })
           Button('返回首页')
@@ -69,6 +83,8 @@ export struct OrderSuccessPage {
             .fontColor('#295841')
             .backgroundColor('#E6EFE8')
             .onClick(() => {
+              // clear() 清掉所有 push 过的页面，回到 Navigation 根内容（首页）。
+              // 注意不能用 popToIndex(0)：根页面不在栈里，0 指的是购物车页。
               this.stack.clear();
             })
         }
