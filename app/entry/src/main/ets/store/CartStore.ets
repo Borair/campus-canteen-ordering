@@ -15,6 +15,13 @@ export const K_TOTAL: string = 'cartTotalFen';
 export const K_STALL: string = 'cartStallId';
 
 /**
+ * 兼容 A 的 CartBridge 引用的类型名（见 store/CartBridge.ets）。
+ * A 侧只判断 'window-conflict'，其余值按成功处理，所以多一个 'unavailable'
+ * 不会破坏他的分支逻辑。
+ */
+export type CartAddResult = AddResult;
+
+/**
  * 购物车共享状态。
  *
  * 三个约束：

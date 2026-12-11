@@ -1,5 +1,10 @@
-// 菜品模型，字段严格对齐 docs/api.md 中 GET /stalls/{stallId}/dishes 的返回结构。
-// 若 A 在 feat/menu 中已定义同名模型，删掉本文件并改为 import A 的定义即可。
+/**
+ * 菜品模型（全组共用，按 docs/api.md 的字段建，勿改字段名）
+ *   GET /api/v1/stalls/{stallId}/dishes 返回的每一项
+ *
+ * 出处：与 B 的 `model/Dish.ets` 合并保留一份，别各建一套。
+ * 金额单位：分（priceFen）。
+ */
 export interface Dish {
   id: string;
   stallId: string;

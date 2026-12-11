@@ -1,7 +1,33 @@
 {
-  "stalls": [{"id":"stall-1","name":"一食堂盖饭窗口"}],
+  "stalls": [
+    {"id": "stall-1", "name": "一食堂盖饭窗口"},
+    {"id": "stall-2", "name": "二食堂面食档"},
+    {"id": "stall-3", "name": "三食堂轻食沙拉"},
+    {"id": "stall-4", "name": "西区夜宵烧烤"}
+  ],
   "dishes": [
-    {"id":"dish-1","stallId":"stall-1","name":"鸡腿饭","category":"盖饭","priceFen":1200,"available":true},
-    {"id":"dish-2","stallId":"stall-1","name":"番茄鸡蛋饭","category":"盖饭","priceFen":900,"available":true}
+    {"id": "dish-1", "stallId": "stall-1", "name": "鸡腿饭", "category": "盖饭", "priceFen": 1200, "available": true},
+    {"id": "dish-2", "stallId": "stall-1", "name": "番茄鸡蛋饭", "category": "盖饭", "priceFen": 900, "available": true},
+    {"id": "dish-3", "stallId": "stall-1", "name": "土豆牛腩饭", "category": "盖饭", "priceFen": 1500, "available": true},
+    {"id": "dish-4", "stallId": "stall-1", "name": "青椒肉丝饭", "category": "盖饭", "priceFen": 1100, "available": false},
+    {"id": "dish-5", "stallId": "stall-1", "name": "紫菜蛋花汤", "category": "汤品", "priceFen": 300, "available": true},
+    {"id": "dish-6", "stallId": "stall-1", "name": "卤蛋", "category": "小食", "priceFen": 200, "available": true},
+
+    {"id": "dish-7", "stallId": "stall-2", "name": "牛肉拉面", "category": "面食", "priceFen": 1500, "available": true},
+    {"id": "dish-8", "stallId": "stall-2", "name": "油泼扯面", "category": "面食", "priceFen": 1300, "available": true},
+    {"id": "dish-9", "stallId": "stall-2", "name": "猪肉白菜饺", "category": "面点", "priceFen": 1200, "available": true},
+    {"id": "dish-10", "stallId": "stall-2", "name": "葱油饼", "category": "面点", "priceFen": 600, "available": true},
+    {"id": "dish-11", "stallId": "stall-2", "name": "小米粥", "category": "汤品", "priceFen": 200, "available": true},
+
+    {"id": "dish-12", "stallId": "stall-3", "name": "鸡胸藜麦沙拉", "category": "轻食", "priceFen": 2200, "available": true},
+    {"id": "dish-13", "stallId": "stall-3", "name": "牛油果虾仁碗", "category": "轻食", "priceFen": 2600, "available": true},
+    {"id": "dish-14", "stallId": "stall-3", "name": "照烧鸡腿饭", "category": "主食", "priceFen": 2000, "available": true},
+    {"id": "dish-15", "stallId": "stall-3", "name": "南瓜浓汤", "category": "汤品", "priceFen": 700, "available": true},
+
+    {"id": "dish-16", "stallId": "stall-4", "name": "炭烤羊肉串", "category": "烧烤", "priceFen": 3000, "available": true},
+    {"id": "dish-17", "stallId": "stall-4", "name": "烤鸡翅", "category": "烧烤", "priceFen": 2200, "available": true},
+    {"id": "dish-18", "stallId": "stall-4", "name": "烤茄子", "category": "烧烤", "priceFen": 1200, "available": true},
+    {"id": "dish-19", "stallId": "stall-4", "name": "冰镇酸梅汤", "category": "饮品", "priceFen": 500, "available": true},
+    {"id": "dish-20", "stallId": "stall-4", "name": "烤馒头片", "category": "主食", "priceFen": 400, "available": false}
   ]
 }

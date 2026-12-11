@@ -6,6 +6,8 @@ import { MerchantHome } from './MerchantHome';
 import { MerchantOrderDetail } from './MerchantOrderDetail';
 import { OrderDetail } from './OrderDetail';
 import { OrderSuccessPage } from './OrderSuccessPage';
+import { StallList } from './StallList';
+import { StallMenu } from './StallMenu';
 
 @Entry
 @Component
@@ -47,6 +49,10 @@ struct Index {
       MerchantHome()
     } else if (name === 'merchant-order-detail') {
       MerchantOrderDetail({ orderId: param as string })
+    } else if (name === 'stall-list') {
+      StallList()
+    } else if (name === 'stall-menu') {
+      StallMenu({ stallId: param as string })
     } else if (name === 'cart') {
       CartPage({ stack: this.stack })
     } else if (name === 'confirm-order') {
@@ -59,27 +65,32 @@ struct Index {
   build() {
     Navigation(this.stack) {
       Column({ space: 16 }) {
-        Row({ space: 6 }) {
-          Text('我的订单').fontSize(22).fontWeight(FontWeight.Bold)
+        Row({ space: 4 }) {
+          Text('我的订单').fontSize(20).fontWeight(FontWeight.Bold)
           Blank()
+          Button('点餐')
+            .fontSize(12)
+            .height(30)
+            .padding({ left: 10, right: 10 })
+            .onClick(() => this.stack.pushPath({ name: 'stall-list' }))
           Button(this.cartCount > 0 ? `购物车 ${this.cartCount}` : '购物车')
-            .fontSize(13)
-            .height(32)
-            .padding({ left: 12, right: 12 })
+            .fontSize(12)
+            .height(30)
+            .padding({ left: 10, right: 10 })
             .onClick(() => this.stack.pushPath({
               name: 'cart',
               // 从购物车/结算流程退回时刷新订单列表，让新订单立刻出现
               onPop: () => { this.reload(); }
             }))
           Button('商家端')
-            .fontSize(13)
-            .height(32)
-            .padding({ left: 12, right: 12 })
+            .fontSize(12)
+            .height(30)
+            .padding({ left: 10, right: 10 })
             .onClick(() => this.stack.pushPath({ name: 'merchant-home' }))
           Button('刷新')
-            .fontSize(13)
-            .height(32)
-            .padding({ left: 12, right: 12 })
+            .fontSize(12)
+            .height(30)
+            .padding({ left: 10, right: 10 })
             .enabled(!this.loading)
             .onClick(() => this.reload())
         }.width('100%')
