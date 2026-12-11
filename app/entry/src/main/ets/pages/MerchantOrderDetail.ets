@@ -78,6 +78,7 @@ export struct MerchantOrderDetail {
             this.details(this.order)
             if (nextStatus(this.order)) {
               Button(this.acting ? '处理中…' : actionLabel(this.order))
+                .backgroundColor('#295841').fontColor(Color.White)
                 .width('100%')
                 .enabled(!this.acting && !this.loading)
                 .onClick(() => this.advance())
@@ -89,6 +90,7 @@ export struct MerchantOrderDetail {
             Text(this.error).fontColor('#9C3427')
           }
           Button(this.loading ? '刷新中' : '刷新订单状态')
+            .backgroundColor('#E3EBE3').fontColor('#295841')
             .enabled(!this.loading).onClick(() => this.reload())
         }.width('100%').padding(20)
       }.width('100%').height('100%').backgroundColor('#F3F6F2')

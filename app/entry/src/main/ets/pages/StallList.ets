@@ -1,3 +1,4 @@
+import { stallPhoto } from '../model/FoodPhotos';
 import { Stall } from '../model/Menu';
 import { listStalls } from '../services/MenuApi';
 
@@ -44,14 +45,8 @@ export struct StallList {
 
   @Builder stallCard(stall: Stall) {
     Row({ space: 12 }) {
-      if (stall.id === 'stall-1') {
-        Image($r('app.media.canteen_hero')).width(76).height(60)
-          .objectFit(ImageFit.Cover).borderRadius(12)
-      } else {
-        Text(stall.name.slice(0, 1)).width(76).height(60).borderRadius(12)
-          .textAlign(TextAlign.Center).fontSize(22).fontWeight(FontWeight.Bold)
-          .fontColor('#295841').backgroundColor('#E3EBE3')
-      }
+      Image(stallPhoto(stall.id)).width(76).height(60)
+        .objectFit(ImageFit.Cover).borderRadius(12)
 
       Column({ space: 4 }) {
         Text(stall.name).fontSize(17).fontWeight(FontWeight.Medium).fontColor('#1F2A24')
@@ -74,7 +69,7 @@ export struct StallList {
         Row() {
           Text('选择食堂窗口').fontSize(28).fontWeight(FontWeight.Bold)
           Blank()
-          Button('刷新').enabled(!this.loading).onClick(() => this.reload())
+          Button('刷新').backgroundColor('#E3EBE3').fontColor('#295841').enabled(!this.loading).onClick(() => this.reload())
         }
         .width('100%')
 

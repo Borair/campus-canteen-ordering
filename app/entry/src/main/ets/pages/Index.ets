@@ -1,3 +1,4 @@
+import { stallPhoto } from '../model/FoodPhotos';
 import { Stall } from '../model/Menu';
 import { Order, statusLabel, yuan } from '../model/Order';
 import { DEMO_STUDENT_ID, listStudentOrders } from '../services/OrderApi';
@@ -9,6 +10,13 @@ import { OrderDetail } from './OrderDetail';
 import { OrderSuccessPage } from './OrderSuccessPage';
 import { StallList } from './StallList';
 import { StallMenu } from './StallMenu';
+
+const featuredStalls: Stall[] = [
+  { id: 'stall-1', name: '一食堂盖饭窗口' },
+  { id: 'stall-2', name: '二食堂面食档' },
+  { id: 'stall-3', name: '三食堂轻食沙拉' },
+  { id: 'stall-4', name: '西区夜宵烧烤' }
+];
 
 @Entry
 @Component
@@ -91,8 +99,7 @@ struct Index {
     }.width('100%')
 
     Column({ space: 12 }) {
-      Image($r('app.media.canteen_hero')).width('100%').height(132)
-        .objectFit(ImageFit.Cover).borderRadius(14)
+      this.featuredCarousel()
       Row({ space: 10 }) {
         Button('开始点餐').layoutWeight(1).height(46).backgroundColor('#295841')
           .onClick(() => this.stack.pushPath({ name: 'stall-list' }))
@@ -120,6 +127,23 @@ struct Index {
       Text('暂无订单').fontSize(15).fontColor('#526178').textAlign(TextAlign.Center)
         .width('100%').padding(22).backgroundColor(Color.White).borderRadius(16)
     }
+  }
+
+  @Builder featuredCarousel() {
+    Swiper() {
+      ForEach(featuredStalls, (stall: Stall) => {
+        Stack({ alignContent: Alignment.BottomStart }) {
+          Image(stallPhoto(stall.id)).width('100%').height('100%').objectFit(ImageFit.Cover)
+          Text(stall.name + '  ›').fontSize(15).fontWeight(FontWeight.Medium)
+            .fontColor(Color.White).padding({ left: 12, right: 12, top: 7, bottom: 7 })
+            .borderRadius(12).backgroundColor('#244A38')
+            .margin({ left: 12, bottom: 28 })
+        }.width('100%').height('100%').clip(true)
+          .onClick(() => this.stack.pushPath({ name: 'stall-menu', param: stall }))
+      }, (stall: Stall) => stall.id)
+    }.width('100%').height(172).borderRadius(14).clip(true)
+      .autoPlay(true).interval(4500).loop(true)
+      .indicator(Indicator.dot().color('#B6CBB9').selectedColor('#295841'))
   }
 
   @Builder orderCard(order: Order) {

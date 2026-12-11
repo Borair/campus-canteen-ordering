@@ -1,3 +1,4 @@
+import { dishPhoto } from '../model/FoodPhotos';
 import { Order, OrderLine, statusLabel, yuan } from '../model/Order';
 import { getOrder } from '../services/OrderApi';
 
@@ -39,7 +40,8 @@ export struct OrderDetail {
       }
       Divider()
       ForEach(order.items, (line: OrderLine) => {
-        Row() {
+        Row({ space: 10 }) {
+          Image(dishPhoto(line.dishId)).width(44).height(44).objectFit(ImageFit.Cover).borderRadius(9)
           Text(line.name + ' × ' + line.quantity).layoutWeight(1)
           Text(yuan(line.unitPriceFen * line.quantity))
         }.width('100%')
@@ -64,6 +66,7 @@ export struct OrderDetail {
             Text(this.error).fontColor('#9C3427')
           }
           Button(this.loading ? '刷新中' : '刷新订单状态')
+            .backgroundColor('#E3EBE3').fontColor('#295841')
             .enabled(!this.loading).onClick(() => this.reload())
         }.width('100%').padding(20)
       }.width('100%').height('100%').backgroundColor('#F3F6F2')

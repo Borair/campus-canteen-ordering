@@ -1,3 +1,4 @@
+import { dishPhoto } from '../model/FoodPhotos';
 import { CartLine, lineSubtotalFen } from '../model/Cart';
 import { Dish } from '../model/Dish';
 import { yuan } from '../model/Order';
@@ -84,7 +85,8 @@ export struct CartPage {
   @Builder
   lineCard(line: CartLine) {
     Column({ space: 10 }) {
-      Row() {
+      Row({ space: 10 }) {
+        Image(dishPhoto(line.dishId)).width(54).height(54).objectFit(ImageFit.Cover).borderRadius(10)
         Column({ space: 6 }) {
           Text(line.name).fontSize(17).fontColor('#1D2A22')
           Text(yuan(line.priceFen) + ' / 份').fontSize(13).fontColor('#526178')

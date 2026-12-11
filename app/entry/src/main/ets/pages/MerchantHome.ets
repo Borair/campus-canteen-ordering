@@ -93,8 +93,8 @@ export struct MerchantHome {
         Button(tab.label + ' ' + this.tabCount(tab.key))
           .fontSize(13)
           .height(32)
-          .backgroundColor(this.activeTab === tab.key ? '#295841' : Color.White)
-          .fontColor(this.activeTab === tab.key ? Color.White : '#526178')
+          .backgroundColor(this.activeTab === tab.key ? '#295841' : '#E3EBE3')
+          .fontColor(this.activeTab === tab.key ? Color.White : '#295841')
           .onClick(() => { this.activeTab = tab.key; })
       }, (tab: MerchantTab) => tab.key)
     }.width('100%')
@@ -119,10 +119,11 @@ export struct MerchantHome {
       }
       Row({ space: 12 }) {
         Button('查看详情').fontSize(14).height(34)
-          .backgroundColor(Color.White).fontColor('#295841')
+          .backgroundColor('#E3EBE3').fontColor('#295841')
           .onClick(() => this.openDetail(order))
         if (nextStatus(order)) {
           Button(this.busyIds.includes(order.id) ? '处理中…' : actionLabel(order))
+            .backgroundColor('#295841').fontColor(Color.White)
             .fontSize(14).height(34)
             .enabled(!this.busyIds.includes(order.id))
             .onClick(() => this.advance(order))
@@ -140,10 +141,10 @@ export struct MerchantHome {
           Blank()
           if (this.tabCount('pending') > 0) {
             Badge({ count: this.tabCount('pending'), style: { badgeColor: '#9C3427' } }) {
-              Button('刷新').enabled(!this.loading).onClick(() => this.reload())
+              Button('刷新').backgroundColor('#E3EBE3').fontColor('#295841').enabled(!this.loading).onClick(() => this.reload())
             }
           } else {
-            Button('刷新').enabled(!this.loading).onClick(() => this.reload())
+            Button('刷新').backgroundColor('#E3EBE3').fontColor('#295841').enabled(!this.loading).onClick(() => this.reload())
           }
         }.width('100%')
         this.tabBar()

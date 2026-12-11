@@ -1,3 +1,4 @@
+import { dishPhoto } from '../model/FoodPhotos';
 import { promptAction } from '@kit.ArkUI';
 import { ALL_CATEGORY, dishCategories, filterDishes, Stall } from '../model/Menu';
 import { Dish } from '../model/Dish';
@@ -89,8 +90,8 @@ export struct StallMenu {
           Button(item)
             .fontSize(13)
             .height(32)
-            .backgroundColor(this.category === item ? '#295841' : Color.White)
-            .fontColor(this.category === item ? Color.White : '#526178')
+            .backgroundColor(this.category === item ? '#295841' : '#E3EBE3')
+            .fontColor(this.category === item ? Color.White : '#295841')
             .onClick(() => {
               this.category = item;
             })
@@ -105,10 +106,8 @@ export struct StallMenu {
 
   @Builder dishRow(dish: Dish) {
     Row({ space: 12 }) {
-      if (dish.id === 'dish-1') {
-        Image($r('app.media.canteen_hero')).width(72).height(68)
-          .objectFit(ImageFit.Cover).borderRadius(12)
-      }
+      Image(dishPhoto(dish.id)).width(72).height(68)
+        .objectFit(ImageFit.Cover).borderRadius(12).opacity(dish.available ? 1 : 0.55)
 
       Column({ space: 6 }) {
         Row({ space: 8 }) {
@@ -186,7 +185,7 @@ export struct StallMenu {
 
         if (this.error) {
           Text(this.error).fontColor('#9C3427')
-          Button('重试').enabled(!this.loading).onClick(() => this.reload())
+          Button('重试').backgroundColor('#E3EBE3').fontColor('#295841').enabled(!this.loading).onClick(() => this.reload())
         }
 
         if (!this.loading && !this.error && this.dishes.length === 0) {
