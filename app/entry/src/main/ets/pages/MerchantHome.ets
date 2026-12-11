@@ -1,5 +1,8 @@
 import { Order, actionLabel, nextStatus, statusLabel, yuan } from '../model/Order';
-import { DEMO_STALL_ID, listStallOrders, setOrderStatus } from '../services/OrderApi';
+import { listStallOrders, setOrderStatus } from '../services/OrderApi';
+
+import { Stall } from '../model/Menu';
+import { listStalls } from '../services/MenuApi';
 
 type TabKey = 'all' | 'pending' | 'preparing' | 'active' | 'completed';
 
@@ -38,6 +41,7 @@ function timeAgo(iso: string): string {
 @Component
 export struct MerchantHome {
   @State private orders: Order[] = [];
+  @State private stalls: Stall[] = [];
   @State private loading: boolean = false;
   @State private error: string = '';
   @State private activeTab: TabKey = 'all';
@@ -50,11 +54,18 @@ export struct MerchantHome {
   }
 
   async reload(): Promise<void> {
-    if (this.loading) return;
+    if (this.loading || this.busyIds.length > 0) return;
     this.loading = true;
     this.error = '';
     try {
-      this.orders = await listStallOrders(DEMO_STALL_ID);
+      const stalls = await listStalls();
+      const ordersByStall = await Promise.all(stalls.map((stall: Stall) => listStallOrders(stall.id)));
+      this.stalls = stalls;
+      const orders: Order[] = [];
+      for (const stallOrders of ordersByStall) {
+        orders.push(...stallOrders);
+      }
+      this.orders = orders.sort((a: Order, b: Order) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
     } catch {
       this.error = '暂时无法读取订单，请检查模拟服务并重试。';
     } finally {
@@ -64,10 +75,10 @@ export struct MerchantHome {
 
   async advance(order: Order): Promise<void> {
     const next = nextStatus(order);
-    if (!next || this.busyIds.includes(order.id)) return;
+    if (!next || this.loading || this.busyIds.includes(order.id)) return;
     this.busyIds = [...this.busyIds, order.id];
     try {
-      const updated = await setOrderStatus(order.id, DEMO_STALL_ID, next);
+      const updated = await setOrderStatus(order.id, order.stallId, next);
       this.orders = this.orders.map(item => item.id === updated.id ? updated : item);
     } catch {
       this.error = '操作失败，订单可能已被处理，请刷新后重试。';
@@ -93,8 +104,8 @@ export struct MerchantHome {
         Button(tab.label + ' ' + this.tabCount(tab.key))
           .fontSize(13)
           .height(32)
-          .backgroundColor(this.activeTab === tab.key ? '#295841' : Color.White)
-          .fontColor(this.activeTab === tab.key ? Color.White : '#526178')
+          .backgroundColor(this.activeTab === tab.key ? '#295841' : '#E3EBE3')
+          .fontColor(this.activeTab === tab.key ? Color.White : '#295841')
           .onClick(() => { this.activeTab = tab.key; })
       }, (tab: MerchantTab) => tab.key)
     }.width('100%')
@@ -102,6 +113,8 @@ export struct MerchantHome {
 
   @Builder orderCard(order: Order) {
     Column({ space: 8 }) {
+      Text(this.stalls.find(stall => stall.id === order.stallId)?.name ?? order.stallId)
+        .fontSize(13).fontColor('#295841').fontWeight(FontWeight.Medium)
       Row() {
         Text(order.fulfillment === 'pickup' ? '食堂自取' : '校园配送').fontColor('#526178')
         Blank()
@@ -119,12 +132,13 @@ export struct MerchantHome {
       }
       Row({ space: 12 }) {
         Button('查看详情').fontSize(14).height(34)
-          .backgroundColor(Color.White).fontColor('#295841')
+          .backgroundColor('#E3EBE3').fontColor('#295841')
           .onClick(() => this.openDetail(order))
         if (nextStatus(order)) {
           Button(this.busyIds.includes(order.id) ? '处理中…' : actionLabel(order))
+            .backgroundColor('#295841').fontColor(Color.White)
             .fontSize(14).height(34)
-            .enabled(!this.busyIds.includes(order.id))
+            .enabled(!this.loading && !this.busyIds.includes(order.id))
             .onClick(() => this.advance(order))
         }
       }.width('100%').justifyContent(FlexAlign.End)
@@ -140,10 +154,10 @@ export struct MerchantHome {
           Blank()
           if (this.tabCount('pending') > 0) {
             Badge({ count: this.tabCount('pending'), style: { badgeColor: '#9C3427' } }) {
-              Button('刷新').enabled(!this.loading).onClick(() => this.reload())
+              Button('刷新').backgroundColor('#E3EBE3').fontColor('#295841').enabled(!this.loading && this.busyIds.length === 0).onClick(() => this.reload())
             }
           } else {
-            Button('刷新').enabled(!this.loading).onClick(() => this.reload())
+            Button('刷新').backgroundColor('#E3EBE3').fontColor('#295841').enabled(!this.loading && this.busyIds.length === 0).onClick(() => this.reload())
           }
         }.width('100%')
         this.tabBar()

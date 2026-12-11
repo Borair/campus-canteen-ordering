@@ -1,8 +1,9 @@
+import { dishPhoto } from '../model/FoodPhotos';
 import { promptAction } from '@kit.ArkUI';
-import { ALL_CATEGORY, dishCategories, filterDishes } from '../model/Menu';
+import { ALL_CATEGORY, dishCategories, filterDishes, Stall } from '../model/Menu';
 import { Dish } from '../model/Dish';
 import { listStallDishes } from '../services/MenuApi';
-import { addToCart, cartCount, replaceWindow } from '../store/CartBridge';
+import { addToCart, replaceWindow } from '../store/CartBridge';
 import { yuan } from '../model/Order';
 
 /**
@@ -12,16 +13,17 @@ import { yuan } from '../model/Order';
  */
 @Component
 export struct StallMenu {
-  stallId: string = '';
+  stall: Stall = { id: '', name: '' };
   @State private dishes: Dish[] = [];
   @State private loading: boolean = false;
   @State private error: string = '';
   @State private keyword: string = '';
   @State private category: string = ALL_CATEGORY;
-  @State private cartCount: number = 0;
+  @StorageLink('cartCount') cartCount: number = 0;
+  @StorageLink('cartTotalFen') cartTotalFen: number = 0;
+  private stack?: NavPathStack;
 
   aboutToAppear(): void {
-    this.cartCount = cartCount();
     this.reload();
   }
 
@@ -32,7 +34,7 @@ export struct StallMenu {
     this.loading = true;
     this.error = '';
     try {
-      this.dishes = await listStallDishes(this.stallId);
+      this.dishes = await listStallDishes(this.stall.id);
       this.category = ALL_CATEGORY;
     } catch {
       this.error = '菜单加载失败，请检查模拟服务后重试。';
@@ -52,7 +54,10 @@ export struct StallMenu {
       this.confirmReplaceWindow(dish);
       return;
     }
-    this.cartCount = cartCount();
+    if (result === 'unavailable') {
+      this.toast('这道菜暂时无法加购');
+      return;
+    }
     this.toast('已加入购物车，共 ' + this.cartCount + ' 件');
   }
 
@@ -68,7 +73,6 @@ export struct StallMenu {
     }).then((data: promptAction.ShowDialogSuccessResponse) => {
       if (data.index === 1) {
         replaceWindow(dish, 1);
-        this.cartCount = cartCount();
         this.toast('已清空并加入「' + dish.name + '」');
       }
     });
@@ -85,8 +89,8 @@ export struct StallMenu {
           Button(item)
             .fontSize(13)
             .height(32)
-            .backgroundColor(this.category === item ? '#295841' : Color.White)
-            .fontColor(this.category === item ? Color.White : '#526178')
+            .backgroundColor(this.category === item ? '#295841' : '#E3EBE3')
+            .fontColor(this.category === item ? Color.White : '#295841')
             .onClick(() => {
               this.category = item;
             })
@@ -101,14 +105,8 @@ export struct StallMenu {
 
   @Builder dishRow(dish: Dish) {
     Row({ space: 12 }) {
-      Column() {
-        Text('🍽️').fontSize(22).opacity(dish.available ? 1 : 0.4)
-      }
-      .width(44)
-      .height(44)
-      .borderRadius(10)
-      .backgroundColor('#F3F6F2')
-      .justifyContent(FlexAlign.Center)
+      Image(dishPhoto(dish.id)).width(72).height(68)
+        .objectFit(ImageFit.Cover).borderRadius(12).opacity(dish.available ? 1 : 0.55)
 
       Column({ space: 6 }) {
         Row({ space: 8 }) {
@@ -130,7 +128,6 @@ export struct StallMenu {
         .width('100%')
 
         Row({ space: 8 }) {
-          Text(dish.category).fontSize(11).fontColor('#526178')
           Text(yuan(dish.priceFen)).fontSize(15).fontColor('#295841').fontWeight(FontWeight.Bold)
           Blank()
           Button(dish.available ? '加入购物车' : '不可购买')
@@ -158,17 +155,11 @@ export struct StallMenu {
       Column({ space: 12 }) {
         Row() {
           Column({ space: 4 }) {
-            Text('点餐').fontSize(28).fontWeight(FontWeight.Bold)
-            Text('窗口 ' + this.stallId + ' · 共 ' + this.dishes.length + ' 道菜').fontSize(12).fontColor('#526178')
+            Text(this.stall.name).fontSize(23).fontWeight(FontWeight.Bold).maxLines(2)
+            Text('共 ' + this.dishes.length + ' 道菜').fontSize(12).fontColor('#526178')
           }
           .alignItems(HorizontalAlign.Start)
-          Blank()
-          Text('🛒 ' + this.cartCount)
-            .fontSize(14)
-            .fontColor('#295841')
-            .padding({ left: 10, right: 10, top: 6, bottom: 6 })
-            .borderRadius(12)
-            .backgroundColor(Color.White)
+          .layoutWeight(1)
         }
         .width('100%')
 
@@ -187,7 +178,7 @@ export struct StallMenu {
 
         if (this.error) {
           Text(this.error).fontColor('#9C3427')
-          Button('重试').enabled(!this.loading).onClick(() => this.reload())
+          Button('重试').backgroundColor('#E3EBE3').fontColor('#295841').enabled(!this.loading).onClick(() => this.reload())
         }
 
         if (!this.loading && !this.error && this.dishes.length === 0) {
@@ -205,6 +196,19 @@ export struct StallMenu {
         }
         .width('100%')
         .layoutWeight(1)
+
+        Row({ space: 12 }) {
+          Column({ space: 4 }) {
+            Text(yuan(this.cartTotalFen)).fontSize(21).fontWeight(FontWeight.Bold).fontColor('#295841')
+            Text(this.cartCount > 0 ? `购物车 · ${this.cartCount} 件` : '购物车暂无菜品')
+              .fontSize(13).fontColor('#526178')
+          }.alignItems(HorizontalAlign.Start).layoutWeight(1)
+          Button('去购物车').height(44)
+            .backgroundColor(this.cartCount > 0 ? '#295841' : '#E3EBE3')
+            .fontColor(this.cartCount > 0 ? Color.White : '#295841')
+            .enabled(this.cartCount > 0)
+            .onClick(() => this.stack?.pushPath({ name: 'cart' }))
+        }.width('100%').padding(12).backgroundColor(Color.White).borderRadius(16)
       }
       .width('100%')
       .height('100%')
@@ -212,5 +216,8 @@ export struct StallMenu {
       .backgroundColor('#F3F6F2')
     }
     .title('菜单')
+    .onReady((context: NavDestinationContext) => {
+      this.stack = context.pathStack;
+    })
   }
 }

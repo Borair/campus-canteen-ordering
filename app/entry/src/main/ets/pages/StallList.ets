@@ -1,3 +1,4 @@
+import { stallPhoto } from '../model/FoodPhotos';
 import { Stall } from '../model/Menu';
 import { listStalls } from '../services/MenuApi';
 
@@ -35,7 +36,7 @@ export struct StallList {
   openMenu(stall: Stall): void {
     this.stack?.pushPath({
       name: 'stall-menu',
-      param: stall.id,
+      param: stall,
       onPop: () => {
         this.reload();
       }
@@ -44,18 +45,12 @@ export struct StallList {
 
   @Builder stallCard(stall: Stall) {
     Row({ space: 12 }) {
-      Column() {
-        Text('🍚').fontSize(24)
-      }
-      .width(48)
-      .height(48)
-      .borderRadius(12)
-      .backgroundColor('#F3F6F2')
-      .justifyContent(FlexAlign.Center)
+      Image(stallPhoto(stall.id)).width(76).height(60)
+        .objectFit(ImageFit.Cover).borderRadius(12)
 
       Column({ space: 4 }) {
         Text(stall.name).fontSize(17).fontWeight(FontWeight.Medium).fontColor('#1F2A24')
-        Text(stall.id).fontSize(12).fontColor('#526178')
+        Text('查看菜单').fontSize(13).fontColor('#526178')
       }
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
@@ -74,7 +69,7 @@ export struct StallList {
         Row() {
           Text('选择食堂窗口').fontSize(28).fontWeight(FontWeight.Bold)
           Blank()
-          Button('刷新').enabled(!this.loading).onClick(() => this.reload())
+          Button('刷新').backgroundColor('#E3EBE3').fontColor('#295841').enabled(!this.loading).onClick(() => this.reload())
         }
         .width('100%')
 
