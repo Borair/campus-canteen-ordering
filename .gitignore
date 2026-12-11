@@ -1,0 +1,8 @@
+.DS_Store
+.idea/
+.hvigor/
+oh_modules/
+build/
+local.properties
+mock-server/data/
+.preview/
