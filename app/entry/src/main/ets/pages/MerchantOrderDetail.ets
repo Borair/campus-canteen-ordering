@@ -1,5 +1,5 @@
 import { Order, OrderLine, actionLabel, nextStatus, statusLabel, yuan } from '../model/Order';
-import { DEMO_STALL_ID, getOrder, setOrderStatus } from '../services/OrderApi';
+import { getOrder, setOrderStatus } from '../services/OrderApi';
 
 @Component
 export struct MerchantOrderDetail {
@@ -34,7 +34,7 @@ export struct MerchantOrderDetail {
     this.error = '';
     try {
       // 处理成功后用服务端返回的最新订单替换本地状态，保证与学生端一致
-      this.order = await setOrderStatus(this.order.id, DEMO_STALL_ID, next);
+      this.order = await setOrderStatus(this.order.id, this.order.stallId, next);
     } catch {
       this.error = '操作失败，订单状态可能已被变更，请刷新后重试。';
     } finally {
